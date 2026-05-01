@@ -6,25 +6,19 @@ import (
 	"httpfromtcp/internal/response"
 	"httpfromtcp/internal/utils"
 	"net"
+	"time"
 )
 
-type Response struct {
-	StatusLine string
-	Headers    map[string]string
-	Body       []byte
-}
-
 func HandleConnection(conn net.Conn) {
-	reqChan := request.RequestParser(conn)
-
-	req, ok := <-reqChan
-
-	if !ok || req == nil {
-		fmt.Printf("ERROR in received channel")
+	req, err := request.Parse(conn)
+	defer conn.Close()
+	conn.SetDeadline(time.Now().Add(10*time.Second))
+	if err != nil {
+		fmt.Printf("ERROR in received channel: %v\n", err)
 	}
 
 	utils.PrintReq(*req)
-	err := response.SendResponse(conn, 200, "Hello, world!")
+	err = response.SendResponse(conn, 200, "Hello, world!")
 	if err != nil {
 		fmt.Printf("ERROR sending response: %v\n", err)
 	}
