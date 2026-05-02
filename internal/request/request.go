@@ -66,7 +66,6 @@ func BodyParser(req *Request, reader *bufio.Reader) error {
 	maxContentLength := 1 << 20 // ~1MB
 	contentLength, ok := req.Headers["content-length"]
 	if !ok || contentLength == "" {
-		fmt.Println("here")
 		return nil
 	}
 	contentLengthNumber, err := strconv.Atoi(contentLength)
